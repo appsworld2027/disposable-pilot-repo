@@ -1,0 +1,20 @@
+name: Handbook connectivity
+
+on:
+  workflow_dispatch:
+    inputs:
+      handbook_ref:
+        description: AI Org commit SHA to verify
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  connectivity:
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/handbook-connectivity.yml@main
+    with:
+      handbook_ref: ${{ inputs.handbook_ref }}
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}

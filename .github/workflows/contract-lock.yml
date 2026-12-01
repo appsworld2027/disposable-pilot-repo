@@ -1,0 +1,17 @@
+name: Contract lock
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  contract-lock:
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@main
+    with:
+      locked-paths: e2e/acceptance/
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}

@@ -1,0 +1,50 @@
+{
+  "organization": "appsworld",
+  "adapterVersion": "2",
+  "source": "appsworld2027/parent-plus-ai-org",
+  "handbook": {
+    "repo": "appsworld2027/parent-plus-ai-org",
+    "ref": "main",
+    "entry": "AGENTS.md"
+  },
+  "product": {
+    "name": "Disposable Reminder Pilot",
+    "docsFolder": "docs/product"
+  },
+  "commands": {
+    "check": "npm run check",
+    "e2e": "npm run test:acceptance"
+  },
+  "quality": {
+    "handbookSection": "AGENTS.md §7A",
+    "contractPath": "docs/product/<feature-slug>/ACCEPTANCE.md",
+    "acceptanceTestsPath": "e2e/acceptance/",
+    "acceptanceCommand": "npm run test:acceptance",
+    "contractLockWorkflow": ".github/workflows/contract-lock.yml"
+  },
+  "governance": {
+    "ownerRulesFile": "AGENTS.md",
+    "autoMerge": false,
+    "founders": [
+      "appsworld2027"
+    ],
+    "approvalRule": "Founder /approve ships the delivery PR to main after green checks and Demo Pack."
+  },
+  "protectedActions": [
+    "production",
+    "destructive",
+    "paid",
+    "credentials",
+    "legal-privacy"
+  ],
+  "loop": {
+    "backlog": "docs/product/BACKLOG.md",
+    "maxFixRounds": 5,
+    "agentsWorkflow": "ai-agents.yml",
+    "checksWorkflow": "checks.yml",
+    "requiredChecks": [
+      "foundation"
+    ],
+    "lockedPaths": "e2e/acceptance/"
+  }
+}

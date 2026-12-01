@@ -1,0 +1,81 @@
+name: AI agents
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Issue or PR number (0 = none)
+        required: true
+        default: "0"
+      mode:
+        description: "agent (default) | advance | next"
+        required: false
+        default: agent
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+  statuses: write
+  id-token: write
+
+jobs:
+  agent:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.mode == '' || inputs.mode == 'agent') && inputs.number != '0') ||
+      ((github.event_name == 'issues' || github.event_name == 'pull_request') && startsWith(github.event.label.name, 'ai:'))
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-worker.yml@main
+    with:
+      number: ${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}
+      handbook_ref: main
+    secrets:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
+
+  resume:
+    if: github.event_name == 'schedule'
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-resume.yml@main
+    secrets:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+
+  loop-advance:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'advance')
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@main
+    with:
+      mode: advance
+      handbook_ref: main
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
+
+  loop-next:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'next'
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@main
+    with:
+      mode: next
+      handbook_ref: main
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
+
+  loop-command:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/changes') ||
+       startsWith(github.event.comment.body, '/next') || startsWith(github.event.comment.body, '/stop'))
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@main
+    with:
+      mode: command
+      comment_id: ${{ format('{0}', github.event.comment.id) }}
+      handbook_ref: main
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
