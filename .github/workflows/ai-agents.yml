@@ -39,7 +39,10 @@ jobs:
       handbook_ref: main
     secrets:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      AI_ORG_PROVIDER_CREDENTIALS: ${{ secrets.AI_ORG_PROVIDER_CREDENTIALS }}
+      AI_ORG_PROVIDER_CREDENTIALS: >-
+        ${{ secrets.AI_ORG_PROVIDER_CREDENTIALS ||
+            (secrets.OPEN_ROUTER_KEY != '' && format('{{"openrouter":{0}}}', toJSON(secrets.OPEN_ROUTER_KEY))) ||
+            '{}' }}
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
 
   resume:
@@ -47,7 +50,10 @@ jobs:
     uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-resume.yml@main
     secrets:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      AI_ORG_PROVIDER_CREDENTIALS: ${{ secrets.AI_ORG_PROVIDER_CREDENTIALS }}
+      AI_ORG_PROVIDER_CREDENTIALS: >-
+        ${{ secrets.AI_ORG_PROVIDER_CREDENTIALS ||
+            (secrets.OPEN_ROUTER_KEY != '' && format('{{"openrouter":{0}}}', toJSON(secrets.OPEN_ROUTER_KEY))) ||
+            '{}' }}
 
   loop-advance:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'advance')
